@@ -34,6 +34,7 @@ public class TrajetService {
 		    trajet.setTransport(transport);
 		    trajet.setGare_depart(depart);
 		    trajet.setGare_arrivee(arrivee);
+		    trajet.setArret(dto.getArret());
 		    trajet.setDuree(dto.getDuree());
 		    trajet.setPrix(dto.getPrix());
 		    

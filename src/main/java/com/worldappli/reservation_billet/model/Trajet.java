@@ -23,6 +23,7 @@ public class Trajet {
 	private int duree;
 
     private BigDecimal prix;
+    private String arret;
 
     @ManyToOne
     @JoinColumn(name = "transport_id")
@@ -45,6 +46,14 @@ public class Trajet {
 
 	public Long getId() {
 		return id;
+	}
+
+	public String getArret() {
+		return arret;
+	}
+
+	public void setArret(String arret) {
+		this.arret = arret;
 	}
 
 	public Gare getGare_arrivee() {

@@ -8,10 +8,18 @@ public class TrajetDTO {
     private Long gareArriveeId;
     private Integer duree;
     private BigDecimal prix;
+    private String arret;
     
     // getter et setters
+    
 	public Long getTransportId() {
 		return transportId;
+	}
+	public String getArret() {
+		return arret;
+	}
+	public void setArret(String arret) {
+		this.arret = arret;
 	}
 	public void setTransportId(Long transportId) {
 		this.transportId = transportId;

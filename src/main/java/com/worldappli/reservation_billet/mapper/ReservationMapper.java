@@ -13,6 +13,8 @@ public class ReservationMapper {
 		dto.setUtilisateurId(reservation.getUtilisateur().getId());
 		dto.setHoraireId(reservation.getHoraire().getId());
 		dto.setDateReservation(reservation.getDateReservation());
+		dto.setNom_passager(reservation.getNom_passager());
+		dto.setPrenom_passager(reservation.getPrenom_passager());
 		dto.setStatut(reservation.getStatut());
 		return dto;
 	}
@@ -23,6 +25,8 @@ public class ReservationMapper {
         reservation.setUtilisateur(utilisateur);
         reservation.setHoraire(horaire);
         reservation.setDateReservation(dto.getDateReservation());
+        reservation.setNom_passager(dto.getNom_passager());
+        reservation.setPrenom_passager(dto.getPrenom_passager());
         reservation.setStatut(dto.getStatut());
         return reservation;
 		

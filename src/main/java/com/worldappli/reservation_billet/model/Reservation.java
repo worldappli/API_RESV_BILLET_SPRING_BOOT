@@ -33,10 +33,31 @@ public class Reservation {
     @Column(name = "statut", nullable = false)
     private String statut;
     
+    private String nom_passager;
+    private String prenom_passager;
+    
     // getters & setters
 
+    
+    
 	public Long getId() {
 		return id;
+	}
+
+	public String getNom_passager() {
+		return nom_passager;
+	}
+
+	public void setNom_passager(String nom_passager) {
+		this.nom_passager = nom_passager;
+	}
+
+	public String getPrenom_passager() {
+		return prenom_passager;
+	}
+
+	public void setPrenom_passager(String prenom_passager) {
+		this.prenom_passager = prenom_passager;
 	}
 
 	public void setId(Long id) {

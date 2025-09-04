@@ -1,5 +1,7 @@
 package com.worldappli.reservation_billet.tdo;
 
+
+import java.sql.Timestamp;
 import java.time.LocalDateTime;
 
 public class BilletDTO {
@@ -7,7 +9,7 @@ public class BilletDTO {
 	private Long id;
 	private Long reservationId;
 	private String codeBillet;
-	private LocalDateTime dateEmission;
+	private Timestamp dateEmission;
 	private String format;
 
 	// setters & getters
@@ -30,10 +32,10 @@ public class BilletDTO {
 	public void setCodeBillet(String codeBillet) {
 		this.codeBillet = codeBillet;
 	}
-	public LocalDateTime getDateEmission() {
+	public Timestamp getDateEmission() {
 		return dateEmission;
 	}
-	public void setDateEmission(LocalDateTime dateEmission) {
+	public void setDateEmission(Timestamp dateEmission) {
 		this.dateEmission = dateEmission;
 	}
 	public String getFormat() {

@@ -1,14 +1,14 @@
 package com.worldappli.reservation_billet.tdo;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.sql.Timestamp;
 
 public class PaiementDTO {
 	
     private Long id;
     private Long reservationId;
     private BigDecimal montant;
-    private LocalDateTime datePaiement;
+    private Timestamp datePaiement;
     private String modePaiement;
     private String statut;
     
@@ -32,11 +32,11 @@ public class PaiementDTO {
 	public void setMontant(BigDecimal montant) {
 		this.montant = montant;
 	}
-	public LocalDateTime getDatePaiement() {
+	public Timestamp getDatePaiement() {
 		return datePaiement;
 	}
-	public void setDatePaiement(LocalDateTime datePaiement) {
-		this.datePaiement = datePaiement;
+	public void setDatePaiement(Timestamp timestamp) {
+		this.datePaiement = timestamp;
 	}
 	public String getModePaiement() {
 		return modePaiement;

@@ -1,6 +1,9 @@
 package com.worldappli.reservation_billet.service;
 
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,9 +46,11 @@ public class BilletService {
     }
 
     public BilletDTO save(BilletDTO dto) {
+        String codeBillet = UUID.randomUUID().toString().replace("-", "").substring(0, 10);
         Reservation reservation = reservationRepository.findById(dto.getReservationId())
                 .orElseThrow(() -> new RuntimeException("Réservation non trouvée"));
-
+        dto.setDateEmission(Timestamp.from(Instant.now()));
+        dto.setCodeBillet(codeBillet);
         Billet billet = BilletMapper.toEntity(dto, reservation);
         return BilletMapper.toDTO(billetRepository.save(billet));
     }

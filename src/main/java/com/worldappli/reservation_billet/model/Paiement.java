@@ -1,8 +1,7 @@
 package com.worldappli.reservation_billet.model;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
-
+import java.sql.Timestamp;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -28,7 +27,7 @@ public class Paiement {
 	    private BigDecimal montant;
 
 	    @Column(name = "date_paiement", nullable = false)
-	    private LocalDateTime datePaiement;
+	    private Timestamp datePaiement;
 
 	    @Column(name = "mode_paiement", nullable = false)
 	    private String modePaiement;
@@ -63,11 +62,11 @@ public class Paiement {
 			this.montant = montant;
 		}
 
-		public LocalDateTime getDatePaiement() {
+		public Timestamp getDatePaiement() {
 			return datePaiement;
 		}
 
-		public void setDatePaiement(LocalDateTime datePaiement) {
+		public void setDatePaiement(Timestamp datePaiement) {
 			this.datePaiement = datePaiement;
 		}
 

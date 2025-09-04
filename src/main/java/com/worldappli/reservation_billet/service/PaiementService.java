@@ -1,5 +1,7 @@
 package com.worldappli.reservation_billet.service;
 
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -44,7 +46,7 @@ public class PaiementService {
     public PaiementDTO save(PaiementDTO dto) {
         Reservation reservation = reservationRepository.findById(dto.getReservationId())
                 .orElseThrow(() -> new RuntimeException("Réservation non trouvée"));
-
+        dto.setDatePaiement(Timestamp.from(Instant.now()));
         Paiement paiement = PaiementMapper.toEntity(dto, reservation);
         return PaiementMapper.toDTO(paiementRepository.save(paiement));
     }

@@ -1,5 +1,6 @@
 package com.worldappli.reservation_billet.model;
 
+import java.sql.Timestamp;
 import java.time.LocalDateTime;
 
 import jakarta.persistence.Column;
@@ -27,7 +28,7 @@ public class Billet {
     private String codeBillet;
 
     @Column(name = "date_emission", nullable = false)
-    private LocalDateTime dateEmission;
+    private Timestamp dateEmission;
 
     @Column(name = "format", nullable = false)
     private String format;
@@ -58,11 +59,11 @@ public class Billet {
 		this.codeBillet = codeBillet;
 	}
 
-	public LocalDateTime getDateEmission() {
+	public Timestamp getDateEmission() {
 		return dateEmission;
 	}
 
-	public void setDateEmission(LocalDateTime dateEmission) {
+	public void setDateEmission(Timestamp dateEmission) {
 		this.dateEmission = dateEmission;
 	}
 

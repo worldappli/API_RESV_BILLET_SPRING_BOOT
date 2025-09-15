@@ -37,14 +37,27 @@ public class Compagnie {
 
     private String motDePasse;
     private String telephone;
+    private String verificationToken;
     
     @Column(name="date_creation")
     private Timestamp dateCreation;
     
     private String statut;
 
+    // getters & setters
+    
+    
+    
 	public Long getId() {
 		return id;
+	}
+
+	public String getVerificationToken() {
+		return verificationToken;
+	}
+
+	public void setVerificationToken(String verificationToken) {
+		this.verificationToken = verificationToken;
 	}
 
 	public void setId(Long id) {

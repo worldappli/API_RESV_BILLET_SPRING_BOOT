@@ -11,7 +11,7 @@ public class HashTest {
         String hashed = encoder.encode("123456");
         System.out.println(hashed);
         String codeBillet = UUID.randomUUID().toString().replace("-", "").substring(0, 10);
-        System.out.println("mon code "+codeBillet);
+        System.out.println();
     }
 
 }

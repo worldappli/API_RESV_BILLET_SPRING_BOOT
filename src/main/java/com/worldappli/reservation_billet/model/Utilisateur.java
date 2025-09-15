@@ -28,6 +28,7 @@ public class Utilisateur {
     private String role;
     private String telephone;
     private String adresse;
+    private String verificationToken;
     
     @Column(name="date_inscription")
     private Timestamp dateInscription;
@@ -36,9 +37,16 @@ public class Utilisateur {
     
     
     // Getters & Setters
+
     
 	public Long getId() {
 		return id;
+	}
+	public String getVerificationToken() {
+		return verificationToken;
+	}
+	public void setVerificationToken(String verificationToken) {
+		this.verificationToken = verificationToken;
 	}
 	public void setId(Long id) {
 		this.id = id;

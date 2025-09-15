@@ -33,6 +33,11 @@ public class SecurityConfig {
 		.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 		.authorizeHttpRequests(auth -> auth
 				.requestMatchers("/api/auth/**").permitAll() // login et register publics
+				.requestMatchers("/api/utilisateur").permitAll() // Autorise l'inscription sans token
+				.requestMatchers("/api/test-mail").permitAll() // autorise la verification mail
+				.requestMatchers("/api/verification").permitAll() // autorisation de verification
+				.requestMatchers("/api/c/verification").permitAll() // autorisation de verification compte compagnie
+				.requestMatchers("/api/compagnie").permitAll()
 				.anyRequest().authenticated() // toutes les autres routes protégées
 				);
 
@@ -40,19 +45,7 @@ public class SecurityConfig {
 
 		return http.build();
 	}
-
-	//	 @Bean
-	//	    public CorsConfigurationSource corsConfigurationSource() {
-	//	        CorsConfiguration configuration = new CorsConfiguration();
-	//	        configuration.setAllowedOrigins(Arrays.asList("http://localhost:5173")); // React
-	//	        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-	//	        configuration.setAllowedHeaders(Arrays.asList("*"));
-	//	        configuration.setAllowCredentials(true);
-	//
-	//	        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-	//	        source.registerCorsConfiguration("/**", configuration);
-	//	        return (CorsConfigurationSource) source;
-	//	    }
+	
 
 	@Bean
 	public CorsConfigurationSource corsConfigurationSource() {
@@ -78,47 +71,4 @@ public class SecurityConfig {
 		return new BCryptPasswordEncoder();
 	}
 
-	//    private final JwtAuthenticationFilter jwtAuthenticationFilter;
-	//
-	//    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
-	//        this.jwtAuthenticationFilter = jwtAuthenticationFilter;
-	//    }
-	//    
-	//    @Bean
-	//    public PasswordEncoder passwordEncoder() {
-	//        return new BCryptPasswordEncoder();
-	//    }
-	//
-	//    @Bean
-	//    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-	//        http
-	//                .csrf(csrf -> csrf.disable())
-	//                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-	//                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-	//                .authorizeHttpRequests(auth -> auth
-	//                        .requestMatchers("/api/auth/**").permitAll()   // login et register accessibles
-	//                        .anyRequest().authenticated()                 // le reste = token obligatoire
-	//                )
-	//                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
-	//
-	//        return http.build();
-	//    }
-	//
-	//    @Bean
-	//    public CorsConfigurationSource corsConfigurationSource() {
-	//        CorsConfiguration configuration = new CorsConfiguration();
-	//        configuration.setAllowedOrigins(Arrays.asList("http://localhost:5173")); // React
-	//        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-	//        configuration.setAllowedHeaders(Arrays.asList("*"));
-	//        configuration.setAllowCredentials(true);
-	//
-	//        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-	//        source.registerCorsConfiguration("/**", configuration);
-	//        return source;
-	//    }
-	//
-	//    @Bean
-	//    public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
-	//        return config.getAuthenticationManager();
-	//    }
 }

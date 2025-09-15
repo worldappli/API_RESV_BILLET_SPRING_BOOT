@@ -25,6 +25,7 @@ public class UtilisateurController {
 	
 	  @PostMapping
 	    public ResponseEntity<Utilisateur> ajouterUtilisateur(@RequestBody Utilisateur utilisateur) {
+		  
 	        Utilisateur saved = utilisateurService.creerUtilisateur(utilisateur);
 	        return ResponseEntity.ok(saved);
 	    }

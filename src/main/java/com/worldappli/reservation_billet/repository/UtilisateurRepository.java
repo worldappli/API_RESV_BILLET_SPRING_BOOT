@@ -10,4 +10,5 @@ import com.worldappli.reservation_billet.model.Utilisateur;
 
 public interface UtilisateurRepository extends JpaRepository<Utilisateur, Long>{
 	Optional<Utilisateur> findByEmail(String email);
+	Utilisateur findByVerificationToken(String token);
 }

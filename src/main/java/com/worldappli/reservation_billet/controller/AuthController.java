@@ -80,6 +80,7 @@ public class AuthController {
         userInfo.put("prenom", user.getPrenom());
         userInfo.put("email", user.getEmail());
         userInfo.put("role", user.getRole());
+        userInfo.put("statut", user.getStatut());
 
         return ResponseEntity.ok(userInfo);
     }

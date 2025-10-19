@@ -8,11 +8,18 @@ public class HoraireDTO {
 	private Long trajetId;
 	private LocalDateTime dateDepart;
 	private LocalDateTime dateArrivee;
+	private Integer nombre_place;
 	
 	// setters & getters
 	
 	public Long getId() {
 		return id;
+	}
+	public Integer getNombre_place() {
+		return nombre_place;
+	}
+	public void setNombre_place(Integer nombre_place) {
+		this.nombre_place = nombre_place;
 	}
 	public void setId(Long id) {
 		this.id = id;

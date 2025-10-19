@@ -13,6 +13,7 @@ public class HoraireMapper {
 		dto.setTrajetId(horaire.getTrajet().getId());
 		dto.setDateDepart(horaire.getDateDepart());
 		dto.setDateArrivee(horaire.getDateArrivee());
+		dto.setNombre_place(horaire.getNombre_place());
 
 		return dto;
 
@@ -24,6 +25,7 @@ public class HoraireMapper {
         horaire.setTrajet(trajet);
         horaire.setDateDepart(dto.getDateDepart());
         horaire.setDateArrivee(dto.getDateArrivee());
+        horaire.setNombre_place(dto.getNombre_place());
         return horaire;
     }
 }

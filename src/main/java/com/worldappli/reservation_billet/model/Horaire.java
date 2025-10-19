@@ -29,10 +29,22 @@ public class Horaire {
     @Column(name = "date_arrivee", nullable = false)
     private LocalDateTime dateArrivee;
     
+    @Column(name="nombre_place", nullable = false)
+   private Integer nombre_place;
+    
     // getters & setters
 
 	public Long getId() {
 		return id;
+	}
+
+
+	public Integer getNombre_place() {
+		return nombre_place;
+	}
+
+	public void setNombre_place(Integer nombre_place) {
+		this.nombre_place = nombre_place;
 	}
 
 	public void setId(Long id) {

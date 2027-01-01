@@ -8,6 +8,8 @@ import com.worldappli.reservation_billet.model.Paiement;
 
 public interface PaiementRepository extends JpaRepository<Paiement, Long> {
 
+    boolean existsByReservationId(Long reservationId);
+
     List<Paiement> findByReservationUtilisateurId(Long utilisateurId);
 
     List<Paiement> findByReservationHoraireTrajetTransportCompagnieId(Long compagnieId);

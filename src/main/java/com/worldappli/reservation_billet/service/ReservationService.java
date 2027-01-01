@@ -118,6 +118,7 @@ public class ReservationService {
         return ReservationMapper.toDTO(reservationRepository.save(reservation));
     }
 
+    @Transactional
     public void delete(Long id) {
         Reservation reservation = charger(id);
         acces.exigerLecture(reservation);
@@ -134,7 +135,7 @@ public class ReservationService {
     }
 
     private Reservation charger(Long id) {
-        return reservationRepository.findById(id)
+        return reservationRepository.verrouiller(id)
                 .orElseThrow(() -> ControleAcces.introuvable("Réservation non trouvée"));
     }
 

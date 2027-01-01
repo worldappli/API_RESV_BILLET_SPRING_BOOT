@@ -1,9 +1,11 @@
 package com.worldappli.reservation_billet.service;
 
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.worldappli.reservation_billet.mapper.HoraireMapper;
 import com.worldappli.reservation_billet.model.Horaire;
@@ -19,23 +21,27 @@ public class HoraireService {
     private final HoraireRepository horaireRepository;
     private final TrajetRepository trajetRepository;
     private final ControleAcces acces;
+    private final PlacesService places;
 
-    public HoraireService(HoraireRepository horaireRepository, TrajetRepository trajetRepository, ControleAcces acces) {
+    public HoraireService(HoraireRepository horaireRepository, TrajetRepository trajetRepository, ControleAcces acces,
+            PlacesService places) {
         this.horaireRepository = horaireRepository;
         this.trajetRepository = trajetRepository;
         this.acces = acces;
+        this.places = places;
     }
 
     public List<HoraireDTO> getAll() {
+        Map<Long, Long> occupees = places.occupeesParHoraire();
         return horaireRepository.findAll()
                 .stream()
-                .map(HoraireMapper::toDTO)
+                .map(horaire -> vue(horaire, occupees.getOrDefault(horaire.getId(), 0L)))
                 .collect(Collectors.toList());
     }
 
     public HoraireDTO getById(Long id) {
         return horaireRepository.findById(id)
-                .map(HoraireMapper::toDTO)
+                .map(horaire -> vue(horaire, places.occupees(id)))
                 .orElse(null);
     }
 
@@ -44,8 +50,10 @@ public class HoraireService {
         return enregistrer(dto);
     }
 
+    @Transactional
     public HoraireDTO update(Long id, HoraireDTO dto) {
         acces.exigerGestion(charger(id).getTrajet());
+        places.exigerCapacite(id, dto.getNombre_place());
         dto.setId(id);
         return enregistrer(dto);
     }
@@ -60,7 +68,14 @@ public class HoraireService {
         Trajet trajet = trajetRepository.findById(dto.getTrajetId())
                 .orElseThrow(() -> ControleAcces.introuvable("Trajet non trouvé"));
         acces.exigerGestion(trajet);
-        return HoraireMapper.toDTO(horaireRepository.save(HoraireMapper.toEntity(dto, trajet)));
+        Horaire horaire = horaireRepository.save(HoraireMapper.toEntity(dto, trajet));
+        return vue(horaire, places.occupees(horaire.getId()));
+    }
+
+    private static HoraireDTO vue(Horaire horaire, long occupees) {
+        HoraireDTO dto = HoraireMapper.toDTO(horaire);
+        dto.setPlaces_restantes(Math.max(0, horaire.getNombre_place() - occupees));
+        return dto;
     }
 
     private Horaire charger(Long id) {

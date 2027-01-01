@@ -244,6 +244,33 @@ class SecuriteApiTests {
     }
 
     @Test
+    void placesRestantes() throws Exception {
+        horaireA.setNombre_place(2); // Alice en occupe déjà une
+        horaires.save(horaireA);
+        String horaire = "/api/horaire/" + horaireA.getId();
+        appel(get(horaire), bob, null).andExpect(jsonPath("$.places_restantes").value(1))
+                .andExpect(jsonPath("$.nombre_place").value(2));
+        appel(post("/api/reservation"), bob, resa(bob.getId(), "En attente")).andExpect(status().isOk());
+        appel(get("/api/horaire"), bob, null).andExpect(jsonPath("$[0].places_restantes").value(0));
+        appel(post("/api/reservation"), bob, resa(bob.getId(), "En attente")).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("Plus de place disponible pour cet horaire"));
+
+        // bus plein : confirmer une réservation existante reste possible
+        String deAlice = "/api/reservation/" + resaAlice.getId();
+        appel(put(deAlice), compA, resa(alice.getId(), "Confirmé")).andExpect(status().isOk());
+
+        // annuler libère la place, réactiver la reprend seulement s'il en reste
+        appel(put(deAlice), compA, resa(alice.getId(), "Annulée")).andExpect(status().isOk());
+        appel(post("/api/reservation"), bob, resa(bob.getId(), "En attente")).andExpect(status().isOk());
+        appel(put(deAlice), compA, resa(alice.getId(), "Confirmé")).andExpect(status().isConflict());
+
+        String capacite = "{\"trajetId\":%d,\"dateDepart\":\"2027-01-01T10:00\",\"dateArrivee\":\"2027-01-01T12:00\",\"nombre_place\":%d}";
+        appel(put(horaire), compA, capacite.formatted(trajetA.getId(), 1)).andExpect(status().isConflict());
+        appel(put(horaire), compA, capacite.formatted(trajetA.getId(), 3)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.places_restantes").value(1));
+    }
+
+    @Test
     void paiementPuisBillet() throws Exception {
         appel(post("/api/paiement"), alice, paiement()).andExpect(status().isForbidden());
         appel(post("/api/paiement"), compB, paiement()).andExpect(status().isForbidden());

@@ -38,6 +38,7 @@ import com.worldappli.reservation_billet.service.ExpirationReservations;
         "ADMIN_USERNAME=inutilise", "ADMIN_PASSWORD=inutilise",
         "MAIL_USERNAME=test", "MAIL_PASSWORD=test",
         "FRONTEND_URL=https://billets.example,http://localhost:5173",
+        "DELAI_PAIEMENT_MINUTES=30",
         "JWT_SECRET=une-cle-de-test-assez-longue-pour-hs256"
 })
 @AutoConfigureMockMvc

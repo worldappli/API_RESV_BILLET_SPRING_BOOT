@@ -5,6 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.math.BigDecimal;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -25,6 +26,7 @@ import com.worldappli.reservation_billet.model.*;
 import com.worldappli.reservation_billet.repository.*;
 import com.worldappli.reservation_billet.security.CompteConnecte.Type;
 import com.worldappli.reservation_billet.security.JwtService;
+import com.worldappli.reservation_billet.service.ExpirationReservations;
 
 @SpringBootTest(properties = {
         "spring.config.import=",
@@ -52,6 +54,7 @@ class SecuriteApiTests {
     @Autowired HoraireRepository horaires;
     @Autowired ReservationRepository reservations;
     @Autowired BilletRepository billets;
+    @Autowired ExpirationReservations expiration;
     @MockitoBean JavaMailSender mail;
 
     Utilisateur alice, bob, admin, inactif;
@@ -268,6 +271,34 @@ class SecuriteApiTests {
         appel(put(horaire), compA, capacite.formatted(trajetA.getId(), 1)).andExpect(status().isConflict());
         appel(put(horaire), compA, capacite.formatted(trajetA.getId(), 3)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.places_restantes").value(1));
+    }
+
+    Reservation reservationAgee(int minutes, String statut) {
+        Reservation r = new Reservation();
+        r.setUtilisateur(bob);
+        r.setHoraire(horaireA);
+        r.setStatut(statut);
+        r.setDateReservation(LocalDateTime.now(ZoneOffset.UTC).minusMinutes(minutes));
+        return reservations.save(r);
+    }
+
+    @Test
+    void annulationDesNonPayees() throws Exception {
+        Reservation recente = reservationAgee(25, "En attente");
+        Reservation ancienne = reservationAgee(35, "En attente");
+        Reservation confirmee = reservationAgee(35, "Confirmé");
+        Reservation payee = reservationAgee(35, "En attente");
+        String paiement = "{\"reservationId\":%d,\"montant\":10,\"modePaiement\":\"Espèces\",\"statut\":\"Validé\"}";
+        appel(post("/api/paiement"), compA, paiement.formatted(payee.getId())).andExpect(status().isOk());
+
+        expiration.annulerNonPayees();
+
+        assertThat(ancienne.getStatut()).isEqualTo("Annulée");
+        assertThat(recente.getStatut()).isEqualTo("En attente");
+        assertThat(confirmee.getStatut()).isEqualTo("Confirmé");
+        assertThat(payee.getStatut()).isEqualTo("En attente");
+        // pas d'encaissement sur une réservation annulée
+        appel(post("/api/paiement"), compA, paiement.formatted(ancienne.getId())).andExpect(status().isConflict());
     }
 
     @Test

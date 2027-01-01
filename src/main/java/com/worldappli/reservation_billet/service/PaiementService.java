@@ -5,7 +5,10 @@ import java.time.Instant;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.worldappli.reservation_billet.mapper.PaiementMapper;
 import com.worldappli.reservation_billet.model.Paiement;
@@ -49,9 +52,14 @@ public class PaiementService {
                 .orElse(null);
     }
 
+    @Transactional
     public PaiementDTO create(PaiementDTO dto) {
-        Reservation reservation = reservation(dto.getReservationId());
+        Reservation reservation = reservationRepository.verrouiller(dto.getReservationId())
+                .orElseThrow(() -> ControleAcces.introuvable("Réservation non trouvée"));
         acces.exigerGestion(reservation);
+        if (!PlacesService.occupeUnePlace(reservation.getStatut())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cette réservation est annulée");
+        }
         dto.setId(null);
         return enregistrer(dto, reservation);
     }

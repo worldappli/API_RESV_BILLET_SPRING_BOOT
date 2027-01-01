@@ -1,11 +1,13 @@
 package com.worldappli.reservation_billet.controller;
 
+import com.worldappli.reservation_billet.security.CompteConnecte;
+import com.worldappli.reservation_billet.security.ControleAcces;
+import com.worldappli.reservation_billet.security.LimiteConnexions;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.HashMap;
 import java.util.Map;
 
-import org.springframework.security.core.Authentication;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -24,7 +26,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 @RestController
 @RequestMapping("/api/auth")
-@CrossOrigin(origins = "http://localhost:5173")
 public class AuthController {
 
     private final UtilisateurRepository utilisateurRepository;
@@ -32,33 +33,46 @@ public class AuthController {
     private final PasswordEncoder passwordEncoder;
     
     private final CompagnieRepository compagnieRepository;
+    private final LimiteConnexions limiteConnexions;
+    private final ControleAcces acces;
 
 
     public AuthController(UtilisateurRepository utilisateurRepository, JwtService jwtService,
-			PasswordEncoder passwordEncoder, CompagnieRepository compagnieRepository) {
+			PasswordEncoder passwordEncoder, CompagnieRepository compagnieRepository,
+			LimiteConnexions limiteConnexions, ControleAcces acces) {
 		super();
 		this.utilisateurRepository = utilisateurRepository;
 		this.jwtService = jwtService;
 		this.passwordEncoder = passwordEncoder;
 		this.compagnieRepository = compagnieRepository;
+		this.limiteConnexions = limiteConnexions;
+		this.acces = acces;
 	}
 
 
 	@PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody LoginRequest loginRequest) {
+    public ResponseEntity<?> login(@RequestBody LoginRequest loginRequest, HttpServletRequest request) {
+        if (loginRequest.getEmail() == null || loginRequest.getPassword() == null) {
+            return ResponseEntity.status(401).body("Email ou mot de passe invalide");
+        }
+        String cle = "UTILISATEUR|" + request.getRemoteAddr() + "|" + loginRequest.getEmail().trim().toLowerCase();
+        if (limiteConnexions.estBloque(cle)) {
+            return ResponseEntity.status(429).body("Trop d'essais. Réessayez dans 15 minutes.");
+        }
         // Chercher l'utilisateur par email
         Utilisateur utilisateur = utilisateurRepository.findByEmail(loginRequest.getEmail())
                 .orElse(null);
-        System.out.println("LoginRequest: " + loginRequest.getEmail() + " / " + loginRequest.getPassword());
 
         // Vérification existence + mot de passe
         if (utilisateur == null || 
             !passwordEncoder.matches(loginRequest.getPassword(), utilisateur.getMotDePasse())) {
+            limiteConnexions.echec(cle);
             return ResponseEntity.status(401).body("Email ou mot de passe invalide");
         }
         
+        limiteConnexions.succes(cle);
         // Générer le token JWT
-        String token = jwtService.generateToken(utilisateur.getEmail());
+        String token = jwtService.generateToken(CompteConnecte.Type.UTILISATEUR, utilisateur.getEmail());
 
         // Retourner le token dans un objet JSON
         return ResponseEntity.ok(new JwtResponse(token));
@@ -68,8 +82,12 @@ public class AuthController {
     public record JwtResponse(String token) {}
     
     @GetMapping("/me")
-    public ResponseEntity<?> getCurrentUser(Authentication authentication) {
-        String email = authentication.getName(); // récupéré depuis le token
+    public ResponseEntity<?> getCurrentUser() {
+        CompteConnecte compte = acces.compte();
+        if (compte.estCompagnie()) {
+            throw ControleAcces.refus();
+        }
+        String email = compte.email();
         Utilisateur user = utilisateurRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
 
@@ -89,28 +107,40 @@ public class AuthController {
     // l'authentification des compagnies
     
     @PostMapping("/c/login")
-    public ResponseEntity<?> loginC(@RequestBody LoginRequest loginRequest) {
+    public ResponseEntity<?> loginC(@RequestBody LoginRequest loginRequest, HttpServletRequest request) {
+        if (loginRequest.getEmail() == null || loginRequest.getPassword() == null) {
+            return ResponseEntity.status(401).body("Email ou mot de passe invalide");
+        }
+        String cle = "COMPAGNIE|" + request.getRemoteAddr() + "|" + loginRequest.getEmail().trim().toLowerCase();
+        if (limiteConnexions.estBloque(cle)) {
+            return ResponseEntity.status(429).body("Trop d'essais. Réessayez dans 15 minutes.");
+        }
         // Chercher la compagnie par email
         Compagnie compagnie = compagnieRepository.findByEmail(loginRequest.getEmail())
                 .orElse(null);
-        System.out.println("LoginRequest: " + loginRequest.getEmail() + " / " + loginRequest.getPassword());
 
         // Vérification existence + mot de passe
         if (compagnie == null || 
             !passwordEncoder.matches(loginRequest.getPassword(), compagnie.getMotDePasse())) {
+            limiteConnexions.echec(cle);
             return ResponseEntity.status(401).body("Email ou mot de passe invalide");
         }
         
+        limiteConnexions.succes(cle);
         // Générer le token JWT
-        String token = jwtService.generateToken(compagnie.getEmail());
+        String token = jwtService.generateToken(CompteConnecte.Type.COMPAGNIE, compagnie.getEmail());
 
         // Retourner le token dans un objet JSON
         return ResponseEntity.ok(new JwtResponse(token));
     }
     
     @GetMapping("/c/me")
-    public ResponseEntity<?> getCurrentUserC(Authentication authentication) {
-        String email = authentication.getName(); // récupéré depuis le token
+    public ResponseEntity<?> getCurrentUserC() {
+        CompteConnecte compte = acces.compte();
+        if (!compte.estCompagnie()) {
+            throw ControleAcces.refus();
+        }
+        String email = compte.email();
         Compagnie user = compagnieRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
 

@@ -38,13 +38,12 @@ public class PaiementController {
 
     @PostMapping
     public PaiementDTO create(@RequestBody PaiementDTO dto) {
-        return paiementService.save(dto);
+        return paiementService.create(dto);
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<PaiementDTO> update(@PathVariable Long id, @RequestBody PaiementDTO dto) {
-        dto.setId(id);
-        return ResponseEntity.ok(paiementService.save(dto));
+        return ResponseEntity.ok(paiementService.update(id, dto));
     }
 
     @DeleteMapping("/{id}")

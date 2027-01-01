@@ -1,5 +1,8 @@
 package com.worldappli.reservation_billet.service;
 
+import com.worldappli.reservation_billet.security.ControleAcces;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
@@ -22,12 +25,20 @@ public class CompagnieService {
 
 	@Autowired
 	private CompagnieRepository compagnieRepository;
+	@Autowired
+	private ControleAcces acces;
 	
 	public CompagnieService(EmailService emailService) {
         this.emailService = emailService;
         // TODO Auto-generated constructor stub
     }
 	 public Compagnie creerCompagnie(CompagnieDTO dto) {
+		 if (dto.getEmail() == null || dto.getEmail().isBlank() || dto.getMotDePasse() == null || dto.getMotDePasse().isBlank()) {
+			 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Email et mot de passe obligatoires");
+		 }
+		 if (compagnieRepository.findByEmail(dto.getEmail()).isPresent()) {
+			 throw new ResponseStatusException(HttpStatus.CONFLICT, "Cet email est déjà utilisé");
+		 }
 		 Compagnie compagnie = new Compagnie();
 		 
 	       // dto.setDateCreation(new Timestamp(System.currentTimeMillis()));
@@ -36,7 +47,6 @@ public class CompagnieService {
 			// hashed password
 			BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 			String hashed = encoder.encode(dto.getMotDePasse());
-			System.out.println(hashed);
 			compagnie.setMotDePasse(hashed);
 
 			//generation du token & verification
@@ -65,6 +75,7 @@ public class CompagnieService {
 	    }
 
 	    public void supprimerCompagnie(Long id) {
+	    	acces.exigerCompagnieOuAdmin(id);
 	    	compagnieRepository.deleteById(id);
 	    }
 

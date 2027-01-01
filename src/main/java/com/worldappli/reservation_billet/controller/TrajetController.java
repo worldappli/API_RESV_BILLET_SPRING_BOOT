@@ -13,7 +13,6 @@ import com.worldappli.reservation_billet.model.Trajet;
 import com.worldappli.reservation_billet.service.TrajetService;
 import com.worldappli.reservation_billet.tdo.TrajetDTO;
 
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -23,7 +22,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 
 @RestController
 @RequestMapping("/api/trajet")
-@CrossOrigin(origins = "http://localhost:5173")
 public class TrajetController {
 	
 	@Autowired

@@ -38,13 +38,12 @@ public class BilletController {
 
     @PostMapping
     public BilletDTO create(@RequestBody BilletDTO dto) {
-        return billetService.save(dto);
+        return billetService.create(dto);
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<BilletDTO> update(@PathVariable Long id, @RequestBody BilletDTO dto) {
-        dto.setId(id);
-        return ResponseEntity.ok(billetService.save(dto));
+        return ResponseEntity.ok(billetService.update(id, dto));
     }
 
     @DeleteMapping("/{id}")

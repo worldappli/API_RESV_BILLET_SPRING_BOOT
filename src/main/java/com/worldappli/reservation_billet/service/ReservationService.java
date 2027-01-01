@@ -3,10 +3,12 @@ package com.worldappli.reservation_billet.service;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.worldappli.reservation_billet.mapper.ReservationMapper;
@@ -30,13 +32,15 @@ public class ReservationService {
     private final UtilisateurRepository utilisateurRepository;
     private final HoraireRepository horaireRepository;
     private final ControleAcces acces;
+    private final PlacesService places;
 
     public ReservationService(ReservationRepository reservationRepository, UtilisateurRepository utilisateurRepository,
-            HoraireRepository horaireRepository, ControleAcces acces) {
+            HoraireRepository horaireRepository, ControleAcces acces, PlacesService places) {
         this.reservationRepository = reservationRepository;
         this.utilisateurRepository = utilisateurRepository;
         this.horaireRepository = horaireRepository;
         this.acces = acces;
+        this.places = places;
     }
 
     /** L'admin voit tout, la compagnie ses trajets, le client ses réservations. */
@@ -60,6 +64,7 @@ public class ReservationService {
     }
 
     /** Un client réserve pour son propre compte ; la réservation attend toujours un paiement. */
+    @Transactional
     public ReservationDTO create(ReservationDTO dto) {
         CompteConnecte compte = acces.compte();
         if (compte.estCompagnie()) {
@@ -73,11 +78,15 @@ public class ReservationService {
         }
         Utilisateur utilisateur = utilisateurRepository.findById(dto.getUtilisateurId())
                 .orElseThrow(() -> ControleAcces.introuvable("Utilisateur non trouvé"));
-        return ReservationMapper.toDTO(
-                reservationRepository.save(ReservationMapper.toEntity(dto, utilisateur, horaire(dto.getHoraireId()))));
+        Horaire horaire = horaire(dto.getHoraireId());
+        if (PlacesService.occupeUnePlace(dto.getStatut())) {
+            places.exigerPlaceLibre(horaire.getId());
+        }
+        return ReservationMapper.toDTO(reservationRepository.save(ReservationMapper.toEntity(dto, utilisateur, horaire)));
     }
 
     /** Le client peut corriger le passager ou annuler tant que rien n'est payé. Confirmer revient à la compagnie ou à l'admin. */
+    @Transactional
     public ReservationDTO update(Long id, ReservationDTO dto) {
         Reservation reservation = charger(id);
         acces.exigerLecture(reservation);
@@ -91,6 +100,11 @@ public class ReservationService {
         } else {
             Horaire horaire = horaire(dto.getHoraireId());
             acces.exigerGestion(horaire.getTrajet());
+            boolean dejaComptee = PlacesService.occupeUnePlace(reservation.getStatut())
+                    && Objects.equals(reservation.getHoraire().getId(), horaire.getId());
+            if (PlacesService.occupeUnePlace(dto.getStatut()) && !dejaComptee) {
+                places.exigerPlaceLibre(horaire.getId());
+            }
             reservation.setHoraire(horaire);
             reservation.setDateReservation(dto.getDateReservation());
             if (compte.admin()) {

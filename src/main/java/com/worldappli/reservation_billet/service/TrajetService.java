@@ -12,6 +12,7 @@ import com.worldappli.reservation_billet.model.Transport;
 import com.worldappli.reservation_billet.repository.GareRepository;
 import com.worldappli.reservation_billet.repository.TrajetRepository;
 import com.worldappli.reservation_billet.repository.TransportRepository;
+import com.worldappli.reservation_billet.security.ControleAcces;
 import com.worldappli.reservation_billet.tdo.TrajetDTO;
 
 @Service
@@ -23,12 +24,18 @@ public class TrajetService {
 	private TransportRepository transportRepository;
 	@Autowired
 	private GareRepository gareRepository;
+	@Autowired
+	private ControleAcces acces;
 	
 	public Trajet creerTrajet(TrajetDTO dto) {
 		
-		 Transport transport = transportRepository.findById(dto.getTransportId()).orElseThrow();
-		    Gare depart = gareRepository.findById(dto.getGareDepartId()).orElseThrow();
-		    Gare arrivee = gareRepository.findById(dto.getGareArriveeId()).orElseThrow();
+		 Transport transport = transportRepository.findById(dto.getTransportId())
+		    		.orElseThrow(() -> ControleAcces.introuvable("Transport non trouvé"));
+		    acces.exigerGestion(transport);
+		    Gare depart = gareRepository.findById(dto.getGareDepartId())
+		    		.orElseThrow(() -> ControleAcces.introuvable("Gare non trouvée"));
+		    Gare arrivee = gareRepository.findById(dto.getGareArriveeId())
+		    		.orElseThrow(() -> ControleAcces.introuvable("Gare non trouvée"));
 
 		    Trajet trajet = new Trajet();
 		    trajet.setTransport(transport);
@@ -51,7 +58,10 @@ public class TrajetService {
     }
 
     public void supprimerTrajet(Long id) {
-    	trajetRepository.deleteById(id);
+    	Trajet trajet = trajetRepository.findById(id)
+    			.orElseThrow(() -> ControleAcces.introuvable("Trajet non trouvé"));
+    	acces.exigerGestion(trajet);
+    	trajetRepository.delete(trajet);
     }
 
 }

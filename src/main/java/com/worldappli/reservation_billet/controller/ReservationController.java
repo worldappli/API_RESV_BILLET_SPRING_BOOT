@@ -38,13 +38,12 @@ public class ReservationController {
 
     @PostMapping
     public ReservationDTO create(@RequestBody ReservationDTO dto) {
-        return reservationService.save(dto);
+        return reservationService.create(dto);
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<ReservationDTO> update(@PathVariable Long id, @RequestBody ReservationDTO dto) {
-        dto.setId(id);
-        return ResponseEntity.ok(reservationService.save(dto));
+        return ResponseEntity.ok(reservationService.update(id, dto));
     }
 
     @DeleteMapping("/{id}")

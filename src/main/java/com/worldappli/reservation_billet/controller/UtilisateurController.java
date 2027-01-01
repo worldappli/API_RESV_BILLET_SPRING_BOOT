@@ -1,5 +1,6 @@
 package com.worldappli.reservation_billet.controller;
 
+import com.worldappli.reservation_billet.tdo.InscriptionUtilisateurDTO;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,9 +25,9 @@ public class UtilisateurController {
 	private UtilisateurService utilisateurService;
 	
 	  @PostMapping
-	    public ResponseEntity<Utilisateur> ajouterUtilisateur(@RequestBody Utilisateur utilisateur) {
+	    public ResponseEntity<Utilisateur> ajouterUtilisateur(@RequestBody InscriptionUtilisateurDTO inscription) {
 		  
-	        Utilisateur saved = utilisateurService.creerUtilisateur(utilisateur);
+	        Utilisateur saved = utilisateurService.creerUtilisateur(inscription);
 	        return ResponseEntity.ok(saved);
 	    }
 

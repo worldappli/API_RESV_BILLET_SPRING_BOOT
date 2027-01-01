@@ -2,7 +2,7 @@ package com.worldappli.reservation_billet.model;
 
 import java.util.List;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonIncludeProperties;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 import jakarta.persistence.CascadeType;
@@ -38,7 +38,7 @@ public class Gare {
 
 	@ManyToOne
     @JoinColumn(name = "compagnie_id")
-    @JsonIgnoreProperties("transports")
+    @JsonIncludeProperties({"id", "nom"})
     private Compagnie compagnie;
 	
 	  // Getters et Setters

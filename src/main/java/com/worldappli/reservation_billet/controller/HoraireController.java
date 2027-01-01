@@ -38,13 +38,12 @@ public class HoraireController {
 
 	    @PostMapping
 	    public HoraireDTO create(@RequestBody HoraireDTO dto) {
-	        return horaireService.save(dto);
+	        return horaireService.create(dto);
 	    }
 
 	    @PutMapping("/{id}")
 	    public ResponseEntity<HoraireDTO> update(@PathVariable Long id, @RequestBody HoraireDTO dto) {
-	        dto.setId(id);
-	        return ResponseEntity.ok(horaireService.save(dto));
+	        return ResponseEntity.ok(horaireService.update(id, dto));
 	    }
 
 	    @DeleteMapping("/{id}")

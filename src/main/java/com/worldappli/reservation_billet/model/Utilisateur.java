@@ -1,5 +1,6 @@
 package com.worldappli.reservation_billet.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.sql.Timestamp;
 
 import jakarta.persistence.Column;
@@ -24,10 +25,12 @@ public class Utilisateur {
     @Column(unique = true)
     private String email;
 
+    @JsonIgnore
     private String motDePasse;
     private String role;
     private String telephone;
     private String adresse;
+    @JsonIgnore
     private String verificationToken;
     
     @Column(name="date_inscription")

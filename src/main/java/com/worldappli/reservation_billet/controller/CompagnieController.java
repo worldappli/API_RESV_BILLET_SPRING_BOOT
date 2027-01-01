@@ -1,5 +1,7 @@
 package com.worldappli.reservation_billet.controller;
 
+import com.worldappli.reservation_billet.security.ControleAcces;
+import com.worldappli.reservation_billet.tdo.CompagniePubliqueDTO;
 import java.util.List;
 import java.util.Optional;
 
@@ -29,6 +31,9 @@ public class CompagnieController {
 	
 	@Autowired
 	private CompagnieRepository compagnieRepository;
+
+	@Autowired
+	private ControleAcces acces;
 	
 	@PostMapping
 	public ResponseEntity<Compagnie> ajouterCompagnie(@RequestBody CompagnieDTO dto) {
@@ -37,8 +42,8 @@ public class CompagnieController {
 	}
 	
 	@GetMapping
-	public List<Compagnie> listerCompagnies() {
-		return  compagnieService.getAllCompagnies();
+	public List<?> listerCompagnies() {
+		return compagnieService.getAllCompagnies().stream().map(this::vue).toList();
 	}
 	
 	
@@ -50,11 +55,17 @@ public class CompagnieController {
 //	}
 	
 	@GetMapping("/{id}")
-    public ResponseEntity<Compagnie> getTransportCompagnie(@PathVariable Long id) {
+    public ResponseEntity<?> getTransportCompagnie(@PathVariable Long id) {
         Optional<Compagnie> compagnie = compagnieRepository.findById(id);
-        return compagnie.map(ResponseEntity::ok)
-                        .orElseGet(() -> ResponseEntity.notFound().build());
+        return compagnie.isPresent()
+                ? ResponseEntity.ok(vue(compagnie.get()))
+                : ResponseEntity.notFound().build();
     }
+
+	/** Fiche complète pour la compagnie elle-même et l'admin, nom seul pour les autres. */
+	private Object vue(Compagnie compagnie) {
+		return acces.estCompagnieOuAdmin(compagnie.getId()) ? compagnie : CompagniePubliqueDTO.de(compagnie);
+	}
 	
 	@DeleteMapping("/{id}")
 	public ResponseEntity<?> supprimerCompagnie(@PathVariable Long id) {

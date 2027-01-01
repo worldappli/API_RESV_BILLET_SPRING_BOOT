@@ -26,7 +26,6 @@ public class TransportController {
 
 	@PostMapping
 	public ResponseEntity<Transport>  creerTransport(@RequestBody Transport transport) {
-		System.out.println("POST reçu: " + transport);
 		Transport saved = transportService.save(transport);
 		//return ResponseEntity.ok(saved);
 		return new ResponseEntity<>(saved, HttpStatus.CREATED);

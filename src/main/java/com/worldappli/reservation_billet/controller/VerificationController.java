@@ -11,7 +11,6 @@ import com.worldappli.reservation_billet.model.Compagnie;
 import com.worldappli.reservation_billet.model.Utilisateur;
 import com.worldappli.reservation_billet.repository.CompagnieRepository;
 import com.worldappli.reservation_billet.repository.UtilisateurRepository;
-import com.worldappli.reservation_billet.service.EmailService;
 
 @RestController
 @RequestMapping("/api")
@@ -22,11 +21,7 @@ public class VerificationController {
     @Autowired
     private CompagnieRepository compagnieRepository;
     
-    @Autowired
-    private EmailService emailService;
-
-
-    @GetMapping("/verification")
+@GetMapping("/verification")
     public ResponseEntity<String> verifyUser(@RequestParam String token) {
         Utilisateur user = utilisateurRepository.findByVerificationToken(token);
         if (user == null) {
@@ -48,16 +43,5 @@ public class VerificationController {
         user.setVerificationToken(null); // Token utilisé, on l'efface
         compagnieRepository.save(user);
         return ResponseEntity.ok("Compte activé !");
-    }
-    
-    
-    @GetMapping("/test-mail")
-    public ResponseEntity<String> testMail() {
-        try {
-            emailService.sendVerificationEmail("rubenkloutse@gmail.com", "test-token");
-            return ResponseEntity.ok("Mail envoyé !");
-        } catch (Exception e) {
-            return ResponseEntity.status(500).body("Erreur d'envoi : " + e.getMessage());
-        }
     }
 }
